@@ -191,10 +191,10 @@ async function loadZip(f){
 async function loadRar(f){
   let m;try{m=await import(RARM)}catch{throw Error('The CBR reader could not load. Open the app online once, then try again.')}
   const wasmBinary=await (await fetch(RARW)).arrayBuffer();
-  const ex=await m.createExtractorFromData({data:new Uint8Array(await f.arrayBuffer()),wasmBinary});
+  const ex=await m.createExtractorFromData({data:await f.arrayBuffer(),wasmBinary});
   const all=[...ex.getFileList().fileHeaders].filter(h=>!h.flags.directory).map(h=>h.name),names=pages(all);
   if(!names.length)throw Error('No images found in this archive.');
-  return{n:names.length,get:async i=>{const r=ex.extract({files:[names[i]]});const x=[...r.files][0];return new Blob([x.extraction.data],{type:mime(names[i])})},meta:async()=>{for(const n of mnames(all)){try{const x=[...ex.extract({files:[n]}).files][0];const m=parseMeta(new TextDecoder().decode(x.extraction.data));if(m)return m}catch{}}}};
+  return{n:names.length,get:async i=>{const r=ex.extract({files:[names[i]]});const x=[...r.files][0];return new Blob([x.extraction],{type:mime(names[i])})},meta:async()=>{for(const n of mnames(all)){try{const x=[...ex.extract({files:[n]}).files][0];const m=parseMeta(new TextDecoder().decode(x.extraction));if(m)return m}catch{}}}};
 }
 async function loadPdf(f){
   if(!window.pdfjsLib)throw Error('The PDF reader could not load. Open the app online once, then try again.');
@@ -237,7 +237,7 @@ function head(){const it=S.items[R.id],m=it.meta||{};$('#tt').textContent=dt(it)
 const grp=i=>{const n=R.doc.n;if(!S.set.spread||i===0)return[i];const s=i%2?i:i-1;return[s,s+1].filter(x=>x<n)};
 const split=()=>S.set.split&&!S.set.spread;
 const ns=()=>S.items[R.id].ns||(S.items[R.id].ns=[]);
-const pg=i=>{if(!R.urls.has(i))R.urls.set(i,R.doc.get(i).then(b=>URL.createObjectURL(b)).catch(e=>{R.urls.delete(i);throw e}));return R.urls.get(i)};
+const pg=i=>{if(!R.urls.has(i))R.urls.set(i,R.doc.get(i).then(b=>URL.createObjectURL(b)).catch(e=>{R.err=e;R.urls.delete(i);throw e}));return R.urls.get(i)};
 const load=u=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u});
 const dims=(i,u)=>{if(!R.dim.has(i))R.dim.set(i,load(u).then(im=>im.naturalWidth>im.naturalHeight));return R.dim.get(i)};
 const half=(i,u,side)=>{const k=i+side;if(!R.halves.has(k))R.halves.set(k,load(u).then(im=>new Promise(ok=>{
@@ -246,6 +246,7 @@ const half=(i,u,side)=>{const k=i+side;if(!R.halves.has(k))R.halves.set(k,load(u
 async function render(){
   const my=++R.tok,g=grp(R.i);
   const u=await Promise.all(g.map(i=>pg(i).catch(()=>'')));if(my!==R.tok)return;
+  if(u.some(x=>!x))toast('Could not load this page: '+((R.err&&R.err.message)||'unknown error'));
   let o=S.set.rtl?[...u].reverse():u,part='',wide=false;R.cw=false;
   if(split()&&g.length===1&&R.i>0&&u[0]){
     try{wide=await dims(R.i,u[0])}catch{}
