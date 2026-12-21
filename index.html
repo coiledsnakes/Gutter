@@ -122,7 +122,7 @@ label{display:grid;gap:6px;font-size:12px;letter-spacing:1px;text-transform:uppe
   <div class="bars" id="bb">
     <input type="range" id="sl" min="0" value="0" aria-label="Page">
     <div class="opts">
-      <button id="bf"></button><button id="bs"></button><button id="br"></button><button id="bp"></button><button id="bw" hidden></button>
+      <button id="bf"></button><button id="bs"></button><button id="br"></button><button id="bp"></button><button id="bw" hidden></button><button id="bz" hidden></button>
     </div>
   </div>
 </section>
@@ -294,6 +294,11 @@ function layout(){
 function go(i,end){if(!R)return;i=Math.max(0,Math.min(R.doc.n-1,i));if(i===R.i&&!end&&R.h===0&&pg$.firstChild)return;R.i=i;R.h=end?'end':0;render()}
 const next=()=>{if(R.cw&&R.h===0){R.h=1;render();return}const g=grp(R.i);go(g[g.length-1]+1)};
 const prev=()=>{if(R.cw&&R.h===1){R.h=0;render();return}const g=grp(R.i);if(g[0]>0)go(g[0]-1,true)};
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsOK=()=>{const d=document.documentElement;return!!(d.requestFullscreen||d.webkitRequestFullscreen)};
+function fsOn(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;
+  try{const p=f.call(d);if(p&&p.catch)p.catch(()=>toast('Full screen is not available here.'))}catch{toast('Full screen is not available here.')}}
+function fsOff(){const f=document.exitFullscreen||document.webkitExitFullscreen;if(f&&fsEl())try{f.call(document)}catch{}}
 function opts(){
   $('#bf').textContent=S.set.fit==='page'?'Fit: page':'Fit: width';
   $('#bs').textContent=S.set.spread?'Pages: 2':'Pages: 1';$('#bs').classList.toggle('on',S.set.spread);
@@ -301,18 +306,21 @@ function opts(){
   $('#bp').textContent=S.set.split?'Split wide: on':'Split wide: off';$('#bp').classList.toggle('on',S.set.split);
   const show=R&&split()&&R.wide;$('#bw').hidden=!show;if(show)$('#bw').textContent=ns().includes(R.i)?'Split this page':'Keep page whole';
   $('#sl').style.direction=S.set.rtl?'rtl':'ltr';
+  $('#bz').hidden=!fsOK();$('#bz').textContent=fsEl()?'Full screen: on':'Full screen: off';$('#bz').classList.toggle('on',!!fsEl());
 }
 $('#bf').onclick=()=>{S.set.fit=S.set.fit==='page'?'width':'page';save();opts();layout()};
 $('#bs').onclick=()=>{S.set.spread=!S.set.spread;save();opts();R.i=grp(R.i)[0];R.h=0;render()};
 $('#br').onclick=()=>{S.set.rtl=!S.set.rtl;save();opts();render()};
 $('#bp').onclick=()=>{S.set.split=!S.set.split;save();R.h=0;render()};
 $('#bw').onclick=()=>{const a=ns(),k=a.indexOf(R.i);k<0?a.push(R.i):a.splice(k,1);save();R.h=0;render()};
+$('#bz').onclick=()=>fsEl()?fsOff():fsOn();
+['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>{if(R){layout();opts()}}));
 $('#sl').oninput=e=>go(+e.target.value);
 $('#ib').onclick=()=>{const m=S.items[R.id].meta||{};
   $('#infob').innerHTML=[['Series',m.series],['Issue',m.number],['Volume',m.volume],['Title',m.title],['Writer',m.writer],['Penciller',m.penciller],['Publisher',m.publisher],['Year',m.year],['Genre',m.genre],['Summary',m.summary]].filter(x=>x[1]).map(x=>`<p><small>${x[0]}</small>${esc(x[1])}</p>`).join('');$('#info').hidden=false};
 $('#ix').onclick=()=>$('#info').hidden=true;
 $('#info').onclick=e=>{if(e.target.id==='info')$('#info').hidden=true};
-$('#bk').onclick=()=>{if(R.doc.destroy)R.doc.destroy();[...R.urls.values(),...R.halves.values()].forEach(v=>v.then(URL.revokeObjectURL).catch(()=>{}));R=null;pg$.innerHTML='';
+$('#bk').onclick=()=>{fsOff();if(R.doc.destroy)R.doc.destroy();[...R.urls.values(),...R.halves.values()].forEach(v=>v.then(URL.revokeObjectURL).catch(()=>{}));R=null;pg$.innerHTML='';
   $('#info').hidden=true;$('#rd').hidden=true;$('#lib').hidden=false;shelf()};
 const chrome=()=>{$('#tb').classList.toggle('hide');$('#bb').classList.toggle('hide')};
 addEventListener('resize',()=>R&&layout());

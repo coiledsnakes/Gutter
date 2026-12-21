@@ -1,4 +1,4 @@
-const V='gutter-v10';
+const V='gutter-v11';
 const CORE=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
 const LIBS=[
 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
