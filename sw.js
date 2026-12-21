@@ -1,4 +1,4 @@
-const V='gutter-v1';
+const V='gutter-v5';
 const CORE=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
 const LIBS=[
 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
@@ -10,7 +10,7 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(async c=>{
   await c.addAll(CORE);await Promise.all(LIBS.map(u=>c.add(u).catch(()=>{})));}).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim()))});
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET')return;
+  if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin&&!/(^|\.)(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)$/.test(u.hostname))return;
   e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{
     if(r&&(r.ok||r.type==='opaque')){const c=r.clone();caches.open(V).then(k=>k.put(e.request,c))}
     return r})));

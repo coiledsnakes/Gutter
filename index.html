@@ -7,40 +7,40 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gutter">
-<meta name="theme-color" content="#12142B">
+<meta name="theme-color" content="#0A0A0A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Gutter</title>
 <style>
-:root{--ink:#12142B;--panel:#1C1F3D;--line:#2E3260;--paper:#F2EFE6;--mute:#9A9DC4;--pop:#FF3D7F;
+:root{--ink:#0A0A0A;--panel:#151515;--line:#2B2B2B;--paper:#E8E4DA;--mute:#8C8880;--pop:#C1121F;
 --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font:16px/1.4 -apple-system,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font:16px/1.4 "Baskerville","Hoefler Text",Georgia,serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0}
 [hidden]{display:none!important}
 #lib{height:100%;overflow-y:auto;padding:calc(var(--top) + 20px) calc(var(--l) + 18px) calc(var(--bot) + 32px) calc(var(--r) + 18px)}
-h1{margin:0;font:italic 800 44px/1 "Avenir Next Condensed","Arial Narrow",sans-serif;letter-spacing:-.5px}
+h1{margin:0;font:400 46px/1 "Didot","Bodoni 72","Playfair Display",Georgia,serif;letter-spacing:4px;text-transform:uppercase}
 .sub{color:var(--mute);margin:6px 0 20px}
-.open{display:block;width:100%;padding:15px;border-radius:12px;background:var(--pop);color:#fff;font-weight:700;font-size:17px}
+.open{display:block;width:100%;padding:15px;border-radius:2px;background:var(--pop);color:#fff;font-weight:700;font-size:17px}
 .open:active{filter:brightness(.9)}
-#empty{margin-top:28px;border:2px dashed var(--line);border-radius:16px;padding:36px 20px;text-align:center;color:var(--mute);
+#empty{margin-top:28px;border:2px dashed var(--line);border-radius:2px;padding:36px 20px;text-align:center;color:var(--mute);
 background-image:radial-gradient(var(--line) 1.6px,transparent 1.7px);background-size:14px 14px}
 #empty b{display:block;color:var(--paper);font-size:18px;margin-bottom:4px}
 h2{font-size:15px;color:var(--mute);font-weight:600;margin:28px 0 12px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 14px}
+#grid,.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 14px}
 .card{position:relative;cursor:pointer}
-.cv{aspect-ratio:2/3;border-radius:6px 6px 0 0;background:var(--panel) center/cover no-repeat}
-.bar{height:4px;background:var(--line);border-radius:0 0 3px 3px;overflow:hidden}
+.cv{aspect-ratio:2/3;border-radius:2px;background:var(--panel) center/cover no-repeat}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--pop)}
 .card b{display:block;margin-top:8px;font-size:14px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .card small{color:var(--mute);font-size:12px}
-.x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(18,20,43,.8);font-size:18px;line-height:28px;text-align:center}
+.x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(10,10,10,.8);font-size:18px;line-height:28px;text-align:center}
 #rd{position:fixed;inset:0;background:#000;z-index:5}
 #st{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 #pages{display:flex;min-width:100%;min-height:100%;width:max-content}
 .row{display:flex;margin:auto}
 .row img{flex:none;display:block}
-.bars{position:absolute;left:0;right:0;background:rgba(18,20,43,.92);transition:transform .2s;z-index:6}
+.bars{position:absolute;left:0;right:0;background:rgba(10,10,10,.92);transition:transform .2s;z-index:6}
 #tb{top:0;padding:calc(var(--top) + 8px) calc(var(--r) + 12px) 10px calc(var(--l) + 12px);display:flex;align-items:center;gap:12px}
 #bb{bottom:0;padding:12px calc(var(--r) + 16px) calc(var(--bot) + 12px) calc(var(--l) + 16px)}
 .hide#tb{transform:translateY(-100%)}.hide#bb{transform:translateY(100%)}
@@ -48,37 +48,73 @@ h2{font-size:15px;color:var(--mute);font-weight:600;margin:28px 0 12px}
 #tt{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
 #ct{color:var(--mute);font-variant-numeric:tabular-nums}
 #sl{width:100%;accent-color:var(--pop);margin:0 0 10px}
-.opts{display:flex;gap:8px}
-.opts button{flex:1;padding:10px 4px;border-radius:10px;background:var(--panel);font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{flex:1 1 30%;padding:10px 4px;border-radius:2px;background:var(--panel);font-size:14px}
 .opts button.on{background:var(--paper);color:var(--ink);font-weight:700}
-#ov{position:fixed;inset:0;z-index:20;background:rgba(18,20,43,.85);display:flex;align-items:center;justify-content:center;font-weight:600}
-#ts{position:fixed;left:50%;bottom:calc(var(--bot) + 24px);transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:10px 16px;border-radius:10px;z-index:30;max-width:90%;text-align:center;font-weight:600}
+#ov{position:fixed;inset:0;z-index:20;background:rgba(10,10,10,.85);display:flex;align-items:center;justify-content:center;font-weight:600}
+#ts{position:fixed;left:50%;bottom:calc(var(--bot) + 24px);transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:10px 16px;border-radius:2px;z-index:30;max-width:90%;text-align:center;font-weight:600}
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button,.seg button,.sec{padding:9px;border-radius:2px;background:var(--panel);font-size:14px}
+.tabs button{flex:1}.tabs .on,.seg .on{background:var(--paper);color:var(--ink);font-weight:700}
+.hd{display:flex;align-items:center;justify-content:space-between;margin:28px 0 12px}.hd h2{margin:0}.seg{display:flex;gap:6px}.seg button{padding:6px 12px;font-size:13px}
+.form{display:grid;gap:10px}.sec{padding:12px;border-radius:2px;text-align:center}
+input[type=url],input[type=text],input[type=password],input[type=search]{width:100%;padding:12px;border-radius:2px;border:1px solid var(--line);background:var(--panel);color:var(--paper);font-size:16px;-webkit-user-select:text;user-select:text}
+.nav{display:flex;align-items:center;gap:10px;margin-bottom:12px}.nav b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.nav button{color:var(--pop);font-weight:700}
+#sq{margin-bottom:14px}#sm{height:40px}
+.grp{grid-column:1/-1;margin:6px 0 -6px;color:var(--mute);font-size:13px;font-weight:600}
+#info{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
+.sheet{background:var(--panel);width:100%;max-height:75%;overflow:auto;border-radius:2px;padding:18px 18px calc(var(--bot) + 18px);-webkit-user-select:text;user-select:text}
+.sheet p{margin:0 0 10px}.sheet small{color:var(--mute);display:block}
+#lib{background:linear-gradient(180deg,rgba(10,10,10,0) 0,#0A0A0A 270px) top/100% 270px no-repeat local,repeating-linear-gradient(172deg,rgba(232,228,218,.1) 0 16px,transparent 16px 38px) top/100% 270px no-repeat local,#0A0A0A}
+.sub{font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.open{text-transform:uppercase;letter-spacing:3px;font-size:14px;border-radius:2px}
+.tabs button,.seg button,.opts button,.sec{letter-spacing:1px}
+.cv{filter:grayscale(1) contrast(1.15)}.card:active .cv{filter:none}
+.bar{height:3px}h2{text-transform:uppercase;letter-spacing:2px;font-size:12px}
+input{font-family:inherit}
 </style>
 </head>
 <body>
 <main id="lib">
   <h1>Gutter</h1>
   <p class="sub">Comic reader for CBZ, CBR and PDF. Works offline.</p>
-  <button class="open" id="pick">Open a comic</button>
-  <div id="empty"><b>No comics yet</b>Open a file from the Files app. It will appear here so you can pick up where you stopped.</div>
-  <h2 id="rh" hidden>Continue reading</h2>
-  <div id="grid"></div>
+  <div class="tabs"><button id="tb1" class="on">Shelf</button><button id="tb2">Server</button></div>
+  <div id="shelfv">
+    <button class="open" id="pick">Open a comic</button>
+    <div id="empty"><b>No comics yet</b>Open a file from the Files app. It will appear here so you can pick up where you stopped.</div>
+    <div class="hd"><h2 id="rh" hidden>Continue reading</h2><div class="seg" id="sortseg" hidden><button data-s="recent">Recent</button><button data-s="series">Series</button></div></div>
+    <div id="grid"></div>
+  </div>
+  <div id="srv" hidden>
+    <form id="sf" class="form">
+      <input type="url" id="su" placeholder="Server address (https://…)" autocapitalize="off" autocorrect="off">
+      <input type="text" id="sn" placeholder="Username" autocapitalize="off" autocorrect="off">
+      <input type="password" id="sp" placeholder="Password">
+      <button class="open" type="submit">Connect</button>
+      <button class="sec" type="button" id="sx" hidden>Disconnect</button>
+    </form>
+    <div id="sb" hidden>
+      <div class="nav"><button id="sbk">‹ Back</button><b id="sbt"></b><button id="sset">Settings</button></div>
+      <form id="sq"><input type="search" id="qi" placeholder="Search the server"></form>
+      <div class="grid" id="sg"></div><div id="sm"></div>
+    </div>
+  </div>
 </main>
 
 <section id="rd" hidden>
   <div id="st"><div id="pages"></div></div>
-  <div class="bars" id="tb"><button id="bk">Library</button><span id="tt"></span><span id="ct"></span></div>
+  <div class="bars" id="tb"><button id="bk">Library</button><span id="tt"></span><span id="ct"></span><button id="ib" style="color:var(--pop);font-weight:700" hidden>Info</button></div>
   <div class="bars" id="bb">
     <input type="range" id="sl" min="0" value="0" aria-label="Page">
     <div class="opts">
-      <button id="bf"></button><button id="bs"></button><button id="br"></button>
+      <button id="bf"></button><button id="bs"></button><button id="br"></button><button id="bp"></button><button id="bw" hidden></button>
     </div>
   </div>
 </section>
 
+<div id="info" hidden><div class="sheet"><div id="infob"></div><button class="open" id="ix">Close</button></div></div>
 <div id="ov" hidden><span id="ovt">Opening…</span></div>
 <div id="ts" hidden></div>
-<input type="file" id="fi" accept=".cbz,.cbr,.pdf,.zip,.rar,application/pdf,application/vnd.comicbook+zip,application/vnd.comicbook-rar" hidden>
+<input type="file" id="fi" hidden>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
@@ -88,26 +124,40 @@ const RARM='https://cdn.jsdelivr.net/npm/node-unrar-js@2.0.2/+esm';
 const RARW='https://cdn.jsdelivr.net/npm/node-unrar-js@2.0.2/esm/js/unrar.wasm';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={fit:'page',rtl:false,spread:false};
-let S=(()=>{try{const o=JSON.parse(localStorage.getItem('gutter'));return{items:o.items||{},set:Object.assign({},DEF,o.set)}}catch{return{items:{},set:{...DEF}}}})();
+const DEF={fit:'page',rtl:false,spread:false,split:false,sort:'recent'};
+let S=(()=>{try{const o=JSON.parse(localStorage.getItem('gutter'));return{items:o.items||{},set:Object.assign({},DEF,o.set),srv:o.srv||{url:'',user:'',pass:''}}}catch{return{items:{},set:{...DEF},srv:{url:'',user:'',pass:''}}}})();
 const save=()=>{try{localStorage.setItem('gutter',JSON.stringify(S))}catch{toast('Storage is full. Remove a comic from the shelf.')}};
 let tt;function toast(m){const t=$('#ts');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
 const busy=(on,m)=>{$('#ov').hidden=!on;if(m)$('#ovt').textContent=m};
 
 /* ---------- shelf ---------- */
 let pending=null;
+const dt=i=>{const m=i.meta;return m&&m.series?m.series+(m.number?' #'+m.number:''):i.title};
+const sub=i=>[i.srv?'Server':'',i.meta&&i.meta.publisher,i.meta&&i.meta.year].filter(Boolean).join(' · ');
+const card=(id,i)=>`<div class="card" data-id="${id}"><button class="x" aria-label="Remove">×</button><div class="cv" style="background-image:url('${i.cover||''}')"></div><div class="bar"><i style="width:${Math.round((i.page+1)/i.n*100)}%"></i></div><b>${esc(dt(i))}</b>${sub(i)?`<small>${esc(sub(i))}</small><br>`:''}<small>Page ${i.page+1} of ${i.n}</small></div>`;
 function shelf(){
-  const a=Object.entries(S.items).sort((x,y)=>y[1].ts-x[1].ts);
-  $('#grid').innerHTML=a.map(([id,i])=>`<div class="card" data-id="${id}"><button class="x" aria-label="Remove ${esc(i.title)}">×</button><div class="cv" style="background-image:url('${i.cover||''}')"></div><div class="bar"><i style="width:${Math.round((i.page+1)/i.n*100)}%"></i></div><b>${esc(i.title)}</b><small>Page ${i.page+1} of ${i.n}</small></div>`).join('');
-  $('#empty').hidden=a.length>0;$('#rh').hidden=!a.length;
+  const a=Object.entries(S.items);let h='';
+  if(S.set.sort==='series'){
+    const g={};a.forEach(e=>{const k=(e[1].meta&&e[1].meta.series)||'Other';(g[k]=g[k]||[]).push(e)});
+    Object.keys(g).sort((x,y)=>x==='Other'?1:y==='Other'?-1:x.localeCompare(y)).forEach(k=>{
+      h+=`<div class="grp">${esc(k)}</div>`+g[k].sort((x,y)=>parseFloat((x[1].meta||{}).number)-parseFloat((y[1].meta||{}).number)||x[1].title.localeCompare(y[1].title,undefined,{numeric:true})).map(e=>card(e[0],e[1])).join('')});
+  }else h=a.sort((x,y)=>y[1].ts-x[1].ts).map(e=>card(e[0],e[1])).join('');
+  $('#grid').innerHTML=h;$('#empty').hidden=a.length>0;$('#rh').hidden=!a.length;$('#sortseg').hidden=!a.length;
+  document.querySelectorAll('#sortseg button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.set.sort));
 }
+$('#sortseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.set.sort=b.dataset.s;save();shelf()};
 $('#grid').addEventListener('click',e=>{
   const c=e.target.closest('.card');if(!c)return;const id=c.dataset.id,it=S.items[id];
-  if(e.target.closest('.x')){if(confirm(`Remove “${it.title}” from the shelf? Your file stays in Files.`)){delete S.items[id];save();shelf()}return}
+  if(e.target.closest('.x')){if(confirm(`Remove “${it.title}” from the shelf? Your file stays where it is.`)){delete S.items[id];save();shelf()}return}
+  if(it.srv){openSrv(it.srv);return}
   pending=id;toast(`Pick “${it.title}” to continue on page ${it.page+1}`);$('#fi').click();
 });
 $('#pick').onclick=()=>{pending=null;$('#fi').click()};
 $('#fi').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openFile(f)};
+$('#tb1').onclick=()=>{$('#tb1').classList.add('on');$('#tb2').classList.remove('on');$('#shelfv').hidden=false;$('#srv').hidden=true};
+$('#tb2').onclick=()=>{$('#tb2').classList.add('on');$('#tb1').classList.remove('on');$('#shelfv').hidden=true;$('#srv').hidden=false;
+  $('#su').value=SV.url;$('#sn').value=SV.user;$('#sp').value=SV.pass;
+  if(SV.url){sview(true);if(!stack.length)browse(root())}else sview(false)};
 
 /* ---------- loaders ---------- */
 const IMG=/\.(jpe?g|png|gif|webp|avif|bmp)$/i,MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',avif:'image/avif',bmp:'image/bmp'};
@@ -119,18 +169,28 @@ function sig(h){
   if(h[0]==0x52&&h[1]==0x61&&h[2]==0x72&&h[3]==0x21)return'rar';
   throw Error('This is not a CBZ, CBR or PDF file.');
 }
+const mnames=l=>['ComicInfo','MetronInfo'].map(k=>l.find(x=>new RegExp('(^|/)'+k+'\\.xml$','i').test(x))).filter(Boolean);
+function parseMeta(x){
+  const d=new DOMParser().parseFromString(x,'application/xml');if(d.querySelector('parsererror'))return null;
+  const q=t=>{const e=d.querySelector(t);return e?e.textContent.trim():''};let m;
+  if(d.documentElement.nodeName==='MetronInfo'){
+    const cr=r=>[...d.querySelectorAll('Credit')].filter(c=>[...c.querySelectorAll('Role')].some(e=>new RegExp(r,'i').test(e.textContent))).map(c=>(c.querySelector('Creator')||{}).textContent).filter(Boolean).join(', ');
+    m={series:q('Series > Name'),number:q('Number'),title:q('Stories Story'),year:q('CoverDate').slice(0,4),publisher:q('Publisher > Name'),writer:cr('writer'),penciller:cr('penciller'),genre:[...d.querySelectorAll('Genres Genre')].map(e=>e.textContent.trim()).join(', '),summary:q('Summary')};
+  }else m={series:q('Series'),number:q('Number'),volume:q('Volume'),title:q('Title'),year:q('Year'),publisher:q('Publisher'),writer:q('Writer'),penciller:q('Penciller'),genre:q('Genre'),summary:q('Summary')};
+  m.summary=(m.summary||'').slice(0,500);return Object.values(m).some(Boolean)?m:null;
+}
 async function loadZip(f){
   const z=await JSZip.loadAsync(f),names=pages(Object.keys(z.files).filter(n=>!z.files[n].dir));
   if(!names.length)throw Error('No images found in this archive.');
-  return{n:names.length,get:async i=>new Blob([await z.file(names[i]).async('blob')],{type:mime(names[i])})};
+  return{n:names.length,get:async i=>new Blob([await z.file(names[i]).async('blob')],{type:mime(names[i])}),meta:async()=>{for(const n of mnames(Object.keys(z.files))){try{const m=parseMeta(await z.file(n).async('string'));if(m)return m}catch{}}}};
 }
 async function loadRar(f){
   let m;try{m=await import(RARM)}catch{throw Error('The CBR reader could not load. Open the app online once, then try again.')}
   const wasmBinary=await (await fetch(RARW)).arrayBuffer();
   const ex=await m.createExtractorFromData({data:new Uint8Array(await f.arrayBuffer()),wasmBinary});
-  const names=pages([...ex.getFileList().fileHeaders].filter(h=>!h.flags.directory).map(h=>h.name));
+  const all=[...ex.getFileList().fileHeaders].filter(h=>!h.flags.directory).map(h=>h.name),names=pages(all);
   if(!names.length)throw Error('No images found in this archive.');
-  return{n:names.length,get:async i=>{const r=ex.extract({files:[names[i]]});const x=[...r.files][0];return new Blob([x.extraction.data],{type:mime(names[i])})}};
+  return{n:names.length,get:async i=>{const r=ex.extract({files:[names[i]]});const x=[...r.files][0];return new Blob([x.extraction.data],{type:mime(names[i])})},meta:async()=>{for(const n of mnames(all)){try{const x=[...ex.extract({files:[n]}).files][0];const m=parseMeta(new TextDecoder().decode(x.extraction.data));if(m)return m}catch{}}}};
 }
 async function loadPdf(f){
   if(!window.pdfjsLib)throw Error('The PDF reader could not load. Open the app online once, then try again.');
@@ -155,29 +215,56 @@ async function openFile(f){
   busy(true,'Opening…');
   try{
     const t=sig(new Uint8Array(await f.slice(0,8).arrayBuffer()));
-    const doc=await({zip:loadZip,rar:loadRar,pdf:loadPdf}[t])(f),id=await fid(f),old=S.items[id];
+    const doc=await({zip:loadZip,rar:loadRar,pdf:loadPdf}[t])(f),id=await fid(f);
     if(pending&&pending!==id&&S.items[pending])toast('That is a different file, so it starts from its own progress.');
-    R={doc,id,i:Math.min(old?old.page:0,doc.n-1),z:1,urls:new Map(),tok:0,title:f.name.replace(/\.[^.]+$/,'')};
-    S.items[id]=Object.assign({title:R.title,cover:'',page:R.i,n:doc.n,ts:Date.now()},old,{n:doc.n,ts:Date.now()});save();
-    $('#tt').textContent=R.title;$('#sl').max=doc.n-1;
-    $('#lib').hidden=true;$('#rd').hidden=false;$('#tb').classList.remove('hide');$('#bb').classList.remove('hide');
-    opts();await render();busy(false);
-    if(!S.items[id].cover)cover(doc).then(c=>{if(S.items[id]){S.items[id].cover=c;save()}}).catch(()=>{});
+    await openDoc(doc,id,f.name.replace(/\.[^.]+$/,''),{});
   }catch(e){busy(false);toast(e.message||'Could not open this file.')}
 }
+async function openDoc(doc,id,title,extra,start){
+  const old=S.items[id];
+  R={doc,id,i:Math.min(old?old.page:(start||0),doc.n-1),h:0,cw:false,wide:false,z:1,urls:new Map(),halves:new Map(),dim:new Map(),tok:0};
+  S.items[id]=Object.assign({title,cover:'',page:R.i,n:doc.n,ts:Date.now(),ns:[]},old,{n:doc.n,ts:Date.now()},extra);save();
+  $('#sl').max=doc.n-1;$('#lib').hidden=true;$('#rd').hidden=false;$('#tb').classList.remove('hide');$('#bb').classList.remove('hide');
+  head();opts();await render();busy(false);
+  if(!S.items[id].cover)cover(doc).then(c=>{if(S.items[id]){S.items[id].cover=c;save()}}).catch(()=>{});
+  if(doc.meta)doc.meta().then(m=>{if(m&&S.items[id]){S.items[id].meta=m;save();if(R&&R.id===id)head()}}).catch(()=>{});
+}
+function head(){const it=S.items[R.id],m=it.meta||{};$('#tt').textContent=dt(it)+(m.series&&m.title?' — '+m.title:'');$('#ib').hidden=!it.meta}
 const grp=i=>{const n=R.doc.n;if(!S.set.spread||i===0)return[i];const s=i%2?i:i-1;return[s,s+1].filter(x=>x<n)};
+const split=()=>S.set.split&&!S.set.spread;
+const ns=()=>S.items[R.id].ns||(S.items[R.id].ns=[]);
 const pg=i=>{if(!R.urls.has(i))R.urls.set(i,R.doc.get(i).then(b=>URL.createObjectURL(b)).catch(e=>{R.urls.delete(i);throw e}));return R.urls.get(i)};
+const load=u=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u});
+const dims=(i,u)=>{if(!R.dim.has(i))R.dim.set(i,load(u).then(im=>im.naturalWidth>im.naturalHeight));return R.dim.get(i)};
+const half=(i,u,side)=>{const k=i+side;if(!R.halves.has(k))R.halves.set(k,load(u).then(im=>new Promise(ok=>{
+  const w=im.naturalWidth/2|0,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;
+  c.getContext('2d').drawImage(im,side==='L'?0:w,0,w,h,0,0,w,h);c.toBlob(b=>{c.width=c.height=0;ok(URL.createObjectURL(b))},'image/jpeg',.92)})));return R.halves.get(k)};
 async function render(){
   const my=++R.tok,g=grp(R.i);
   const u=await Promise.all(g.map(i=>pg(i).catch(()=>'')));if(my!==R.tok)return;
-  const o=S.set.rtl?[...u].reverse():u;
+  let o=S.set.rtl?[...u].reverse():u,part='',wide=false;R.cw=false;
+  if(split()&&g.length===1&&R.i>0&&u[0]){
+    try{wide=await dims(R.i,u[0])}catch{}
+    if(my!==R.tok)return;
+    R.cw=wide&&!ns().includes(R.i);
+    if(R.cw){
+      if(R.h==='end')R.h=1;
+      const f=S.set.rtl?'R':'L',side=R.h?(f==='L'?'R':'L'):f;
+      try{o=[await half(R.i,u[0],side)];part=` (${R.h+1}/2)`}catch{R.cw=false}
+      if(my!==R.tok)return;
+    }
+  }
+  R.wide=wide;if(!R.cw)R.h=0;
   pg$.innerHTML=`<div class="row">${o.map(s=>`<img src="${s}" alt="">`).join('')}</div>`;
-  R.z=1;layout();st.scrollTo(0,0);
-  const a=g[0]+1,b=g[g.length-1]+1;$('#ct').textContent=(a===b?a:a+'–'+b)+' / '+R.doc.n;$('#sl').value=g[0];
+  R.z=1;layout();st.scrollTo(0,0);opts();
+  const a=g[0]+1,b=g[g.length-1]+1;$('#ct').textContent=(a===b?a:a+'–'+b)+part+' / '+R.doc.n;$('#sl').value=g[0];
   const it=S.items[R.id];if(it){it.page=g[0];it.ts=Date.now();save()}
   for(let k=1;k<=3;k++){const j=g[g.length-1]+k;if(j<R.doc.n)pg(j).catch(()=>{})}
   if(g[0]>0)pg(g[0]-1).catch(()=>{});
-  for(const[k,v]of R.urls)if(k<g[0]-3||k>g[g.length-1]+6){R.urls.delete(k);v.then(URL.revokeObjectURL).catch(()=>{})}
+  const lo=g[0]-3,hi=g[g.length-1]+6;
+  for(const[k,v]of R.urls)if(k<lo||k>hi){R.urls.delete(k);v.then(URL.revokeObjectURL).catch(()=>{})}
+  for(const[k,v]of R.halves){const n=parseInt(k);if(n<lo||n>hi){R.halves.delete(k);v.then(URL.revokeObjectURL).catch(()=>{})}}
+  for(const k of R.dim.keys())if(k<lo||k>hi)R.dim.delete(k);
 }
 function layout(){
   const W=st.clientWidth,H=st.clientHeight,imgs=[...pg$.querySelectorAll('img')],n=imgs.length||1,z=R.z;
@@ -186,34 +273,134 @@ function layout(){
     else{im.style.cssText=`width:${W/n*z}px;height:auto`}
   });
 }
-function go(i){if(!R)return;i=Math.max(0,Math.min(R.doc.n-1,i));if(i===R.i&&pg$.firstChild)return;R.i=i;render()}
-const next=()=>{const g=grp(R.i);go(g[g.length-1]+1)},prev=()=>{const g=grp(R.i);go(g[0]-1)};
+function go(i,end){if(!R)return;i=Math.max(0,Math.min(R.doc.n-1,i));if(i===R.i&&!end&&R.h===0&&pg$.firstChild)return;R.i=i;R.h=end?'end':0;render()}
+const next=()=>{if(R.cw&&R.h===0){R.h=1;render();return}const g=grp(R.i);go(g[g.length-1]+1)};
+const prev=()=>{if(R.cw&&R.h===1){R.h=0;render();return}const g=grp(R.i);if(g[0]>0)go(g[0]-1,true)};
 function opts(){
   $('#bf').textContent=S.set.fit==='page'?'Fit: page':'Fit: width';
   $('#bs').textContent=S.set.spread?'Pages: 2':'Pages: 1';$('#bs').classList.toggle('on',S.set.spread);
   $('#br').textContent=S.set.rtl?'Read: right to left':'Read: left to right';$('#br').classList.toggle('on',S.set.rtl);
+  $('#bp').textContent=S.set.split?'Split wide: on':'Split wide: off';$('#bp').classList.toggle('on',S.set.split);
+  const show=R&&split()&&R.wide;$('#bw').hidden=!show;if(show)$('#bw').textContent=ns().includes(R.i)?'Split this page':'Keep page whole';
   $('#sl').style.direction=S.set.rtl?'rtl':'ltr';
 }
 $('#bf').onclick=()=>{S.set.fit=S.set.fit==='page'?'width':'page';save();opts();layout()};
-$('#bs').onclick=()=>{S.set.spread=!S.set.spread;save();opts();R.i=grp(R.i)[0];render()};
+$('#bs').onclick=()=>{S.set.spread=!S.set.spread;save();opts();R.i=grp(R.i)[0];R.h=0;render()};
 $('#br').onclick=()=>{S.set.rtl=!S.set.rtl;save();opts();render()};
+$('#bp').onclick=()=>{S.set.split=!S.set.split;save();R.h=0;render()};
+$('#bw').onclick=()=>{const a=ns(),k=a.indexOf(R.i);k<0?a.push(R.i):a.splice(k,1);save();R.h=0;render()};
 $('#sl').oninput=e=>go(+e.target.value);
-$('#bk').onclick=()=>{if(R.doc.destroy)R.doc.destroy();R.urls.forEach(v=>v.then(URL.revokeObjectURL).catch(()=>{}));R=null;pg$.innerHTML='';
-  $('#rd').hidden=true;$('#lib').hidden=false;shelf()};
+$('#ib').onclick=()=>{const m=S.items[R.id].meta||{};
+  $('#infob').innerHTML=[['Series',m.series],['Issue',m.number],['Volume',m.volume],['Title',m.title],['Writer',m.writer],['Penciller',m.penciller],['Publisher',m.publisher],['Year',m.year],['Genre',m.genre],['Summary',m.summary]].filter(x=>x[1]).map(x=>`<p><small>${x[0]}</small>${esc(x[1])}</p>`).join('');$('#info').hidden=false};
+$('#ix').onclick=()=>$('#info').hidden=true;
+$('#info').onclick=e=>{if(e.target.id==='info')$('#info').hidden=true};
+$('#bk').onclick=()=>{if(R.doc.destroy)R.doc.destroy();[...R.urls.values(),...R.halves.values()].forEach(v=>v.then(URL.revokeObjectURL).catch(()=>{}));R=null;pg$.innerHTML='';
+  $('#info').hidden=true;$('#rd').hidden=true;$('#lib').hidden=false;shelf()};
 const chrome=()=>{$('#tb').classList.toggle('hide');$('#bb').classList.toggle('hide')};
 addEventListener('resize',()=>R&&layout());
 addEventListener('keydown',e=>{if(!R)return;const f=S.set.rtl?-1:1;
   if(e.key==='ArrowRight')f>0?next():prev();else if(e.key==='ArrowLeft')f>0?prev():next()});
 
+/* ---------- server (Komga, OPDS 1.2) ---------- */
+const SV=S.srv;let stack=[],SE=[],SNEXT=null,SSEARCH=null,SLOAD=false,cvs=[];
+const root=()=>/\/opds\//.test(SV.url)?SV.url:SV.url.replace(/\/+$/,'')+'/opds/v1.2/catalog';
+const auth=()=>({Authorization:'Basic '+btoa(unescape(encodeURIComponent(SV.user+':'+SV.pass)))});
+async function sf(url){
+  let r;try{r=await fetch(url,{headers:auth()})}catch{throw Error('Could not reach the server. Check the address, and make sure the server allows this app’s address (CORS) and uses https if this app does.')}
+  if(r.status===401)throw Error('Wrong username or password.');if(!r.ok)throw Error('Server error '+r.status+'.');return r;
+}
+async function feed(url){
+  const d=new DOMParser().parseFromString(await(await sf(url)).text(),'application/xml');
+  if(d.querySelector('parsererror'))throw Error('The server did not return an OPDS catalog. Check the address.');
+  const tx=(e,n)=>{const c=[...e.children].find(x=>x.localName===n);return c?c.textContent.trim():''};
+  const L=e=>[...e.children].filter(c=>c.localName==='link').map(l=>({rel:l.getAttribute('rel')||'',type:l.getAttribute('type')||'',href:new URL(l.getAttribute('href'),url).href,count:+l.getAttribute('pse:count')||0,last:+l.getAttribute('pse:lastRead')||0}));
+  const f=d.documentElement;
+  return{title:tx(f,'title'),links:L(f),entries:[...f.children].filter(c=>c.localName==='entry').map(e=>({id:tx(e,'id'),title:tx(e,'title'),summary:tx(e,'summary')||tx(e,'content'),links:L(e)}))};
+}
+const ekind=e=>({stream:e.links.find(l=>l.rel==='http://vaemendis.net/opds-pse/stream'),acq:e.links.find(l=>l.rel.indexOf('http://opds-spec.org/acquisition')===0),
+  nav:e.links.find(l=>/atom\+xml/.test(l.type)),img:e.links.find(l=>/thumbnail/.test(l.rel))||e.links.find(l=>/opds-spec\.org\/image/.test(l.rel))});
+const cvo=new IntersectionObserver(es=>es.forEach(async x=>{
+  if(!x.isIntersecting)return;const el=x.target;cvo.unobserve(el);
+  try{const u=URL.createObjectURL(await(await sf(el.dataset.cv)).blob());cvs.push(u);el.style.backgroundImage=`url('${u}')`}catch{}
+}),{rootMargin:'200px'});
+const mo=new IntersectionObserver(async es=>{
+  if(!es[0].isIntersecting||!SNEXT||SLOAD)return;SLOAD=true;
+  try{addEntries(await feed(SNEXT))}catch(e){toast(e.message)}SLOAD=false;
+},{rootMargin:'300px'});
+function addEntries(f){
+  SNEXT=(f.links.find(l=>l.rel==='next')||{}).href||null;
+  $('#sg').insertAdjacentHTML('beforeend',f.entries.map(e=>{const k=ekind(e),c=k.stream||k.acq;SE.push(e);
+    return`<div class="card" data-k="${SE.length-1}"><div class="cv" ${k.img?`data-cv="${k.img.href}"`:''}></div><b>${esc(e.title)}</b>${c&&k.stream&&k.stream.count?`<small>${k.stream.count} pages</small>`:''}</div>`}).join(''));
+  document.querySelectorAll('#sg .cv[data-cv]').forEach(el=>cvo.observe(el));
+  const sm=$('#sm');mo.unobserve(sm);mo.observe(sm);
+}
+async function browse(url,back){
+  try{
+    busy(true,'Loading…');const f=await feed(url);busy(false);
+    if(!back)stack.push(url);
+    const s=f.links.find(l=>l.rel==='search');if(s&&stack.length===1)SSEARCH=s.href;
+    cvs.forEach(URL.revokeObjectURL);cvs=[];SE=[];$('#sg').innerHTML='';
+    $('#sbt').textContent=f.title||'Server';$('#sbk').hidden=stack.length<2;sview(true);addEntries(f);
+  }catch(e){busy(false);toast(e.message)}
+}
+function sview(b){$('#sf').hidden=b;$('#sb').hidden=!b;$('#sx').hidden=!SV.url}
+$('#sf').onsubmit=async e=>{
+  e.preventDefault();SV.url=$('#su').value.trim();SV.user=$('#sn').value.trim();SV.pass=$('#sp').value;
+  if(!/^https?:\/\//.test(SV.url)){toast('Enter the full server address, starting with https://');return}
+  save();stack=[];await browse(root());
+};
+$('#sx').onclick=()=>{SV.url=SV.user=SV.pass='';save();stack=[];$('#su').value=$('#sn').value=$('#sp').value='';sview(false)};
+$('#sset').onclick=()=>{$('#su').value=SV.url;$('#sn').value=SV.user;$('#sp').value=SV.pass;sview(false)};
+$('#sbk').onclick=()=>{if(stack.length>1){stack.pop();browse(stack[stack.length-1],true)}};
+$('#sq').onsubmit=async e=>{
+  e.preventDefault();const q=$('#qi').value.trim();if(!q)return;
+  if(!SSEARCH){toast('This server does not offer search.');return}
+  try{
+    const d=new DOMParser().parseFromString(await(await sf(SSEARCH)).text(),'application/xml');
+    const u=[...d.getElementsByTagName('Url')].find(x=>/atom/.test(x.getAttribute('type')||''));
+    browse(new URL(u.getAttribute('template').replace(/\{searchTerms\??\}/,encodeURIComponent(q)).replace(/\{[^}]*\}/g,''),SSEARCH).href);
+  }catch(err){toast(err.message||'Search failed.')}
+};
+$('#sg').onclick=e=>{
+  const c=e.target.closest('.card');if(!c)return;const en=SE[+c.dataset.k],k=ekind(en);
+  if(k.stream||k.acq)openSrv({id:'srv:'+en.id,title:en.title,summary:(en.summary||'').slice(0,500),stream:k.stream&&k.stream.href,n:k.stream&&k.stream.count,acq:k.acq&&k.acq.href,last:k.stream?k.stream.last:0});
+  else if(k.nav)browse(k.nav.href);
+};
+async function openSrv(x){
+  if(!SV.url){toast('Connect to your server first (Server tab).');return}
+  busy(true,'Opening…');
+  try{
+    let doc;
+    if(x.stream&&x.n){
+      const w=Math.min(1600,Math.round(innerWidth*(devicePixelRatio||1)));
+      doc={n:x.n,get:async i=>(await sf(x.stream.replace(/%7B/gi,'{').replace(/%7D/gi,'}').replace(/\{pageNumber\}/g,i).replace(/\{maxWidth\}/g,w).replace(/\{[^}]*\}/g,''))).blob()};
+    }else if(x.acq){
+      busy(true,'Downloading…');const b=await(await sf(x.acq)).blob();
+      doc=await({zip:loadZip,rar:loadRar,pdf:loadPdf}[sig(new Uint8Array(await b.slice(0,8).arrayBuffer()))])(b);
+    }else throw Error('This item has no readable file.');
+    await openDoc(doc,x.id,x.title,{srv:x,meta:{title:x.title,summary:x.summary||''}},Math.max(0,x.last-1));
+  }catch(e){busy(false);toast(e.message||'Could not open this comic.')}
+}
+
 /* ---------- gestures ---------- */
-let pd=0,pz=1,sw=null,pinched=false;
+let pd=0,pz=1,sw=null,pinched=false,tapT=0,tapTO=0;
+function zoomTo(z,cx,cy){
+  const r=st.getBoundingClientRect(),x=cx-r.left,y=cy-r.top,fx=(st.scrollLeft+x)/st.scrollWidth,fy=(st.scrollTop+y)/st.scrollHeight;
+  R.z=z;layout();st.scrollLeft=fx*st.scrollWidth-x;st.scrollTop=fy*st.scrollHeight-y;
+}
+let pa=null;
+const mid=e=>({x:(e.touches[0].clientX+e.touches[1].clientX)/2,y:(e.touches[0].clientY+e.touches[1].clientY)/2});
 const dist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
 st.addEventListener('touchstart',e=>{
-  if(e.touches.length===2){pd=dist(e);pz=R.z;pinched=true;sw=null}
+  if(e.touches.length===2){pd=dist(e);pz=R.z;pinched=true;sw=null;clearTimeout(tapTO);tapT=0;const r=st.getBoundingClientRect(),m=mid(e);pa={fx:(st.scrollLeft+m.x-r.left)/st.scrollWidth,fy:(st.scrollTop+m.y-r.top)/st.scrollHeight}}
   else if(e.touches.length===1&&!pinched){const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now()}}
 },{passive:true});
 st.addEventListener('touchmove',e=>{
-  if(e.touches.length===2&&pd){R.z=Math.max(1,Math.min(4,pz*dist(e)/pd));layout()}
+  if(e.touches.length===2&&pd&&pa){
+    R.z=Math.max(1,Math.min(4,pz*dist(e)/pd));layout();
+    const r=st.getBoundingClientRect(),m=mid(e);
+    st.scrollLeft=pa.fx*st.scrollWidth-(m.x-r.left);st.scrollTop=pa.fy*st.scrollHeight-(m.y-r.top);
+  }
 },{passive:true});
 st.addEventListener('touchend',e=>{
   if(e.touches.length)return;
@@ -223,9 +410,10 @@ st.addEventListener('touchend',e=>{
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&!zoomed){(dx<0)!==rtl?next():prev();return}
   if(Math.abs(dx)<10&&Math.abs(dy)<10&&dt<350){
     const x=t.clientX/innerWidth;
-    if(zoomed||(x>=.3&&x<=.7))chrome();
-    else if(x<.3)rtl?next():prev();
-    else rtl?prev():next();
+    if(!(zoomed||(x>=.3&&x<=.7))){if(x<.3)rtl?next():prev();else rtl?prev():next();return}
+    const now=Date.now();
+    if(tapT&&now-tapT<300){clearTimeout(tapTO);tapT=0;zoomTo(zoomed?1:2.5,t.clientX,t.clientY);return}
+    tapT=now;tapTO=setTimeout(()=>{tapT=0;chrome()},300);
   }
 },{passive:true});
 document.addEventListener('gesturestart',e=>e.preventDefault());
