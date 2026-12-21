@@ -74,6 +74,14 @@ input{font-family:inherit}
 .x{top:0;right:0;width:44px;height:44px;background:none;border-radius:0;font-size:0;z-index:2}
 .cv{pointer-events:none}
 .x::after{content:"×";position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(10,10,10,.85);color:var(--paper);font-size:18px;line-height:28px;text-align:center}
+label{display:grid;gap:6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
+.lead{margin:0 0 6px;font-size:17px}.hint{color:var(--mute);font-size:13px;margin:0}
+.msg{margin:0 0 12px;padding:10px 12px;border-left:3px solid var(--pop);background:var(--panel);font-size:14px}
+.lnk{color:var(--pop);font-weight:700;margin-left:6px}
+.pw{display:flex;gap:8px}.pw input{flex:1}.pw button{padding:0 14px;background:var(--panel);border-radius:2px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--paper)}
+.crumbs{display:flex;align-items:center;gap:8px;overflow-x:auto;white-space:nowrap;font-size:13px;color:var(--mute);margin-bottom:12px}
+.crumbs button{color:var(--mute);text-decoration:underline}.crumbs b{color:var(--paper);font-weight:600}
+#sm{text-align:center;color:var(--mute);font-size:13px;line-height:40px}
 </style>
 </head>
 <body>
@@ -89,15 +97,20 @@ input{font-family:inherit}
   </div>
   <div id="srv" hidden>
     <form id="sf" class="form">
-      <input type="url" id="su" placeholder="Server address (https://…)" autocapitalize="off" autocorrect="off">
-      <input type="text" id="sn" placeholder="Username" autocapitalize="off" autocorrect="off">
-      <input type="password" id="sp" placeholder="Password">
-      <button class="open" type="submit">Connect</button>
+      <p class="lead">Connect to your Komga server to browse and read your library.</p>
+      <label>Server address<input type="url" id="su" placeholder="https://komga.example.com" inputmode="url" autocapitalize="off" autocorrect="off"></label>
+      <label>Username<input type="text" id="sn" autocomplete="username" autocapitalize="off" autocorrect="off"></label>
+      <label>Password<span class="pw"><input type="password" id="sp" autocomplete="current-password"><button type="button" id="spw">Show</button></span></label>
+      <p class="msg" id="smsg" hidden></p>
+      <button class="open" type="submit" id="sgo">Connect</button>
       <button class="sec" type="button" id="sx" hidden>Disconnect</button>
+      <p class="hint">Your password stays on this device. The server must allow this app’s address (CORS).</p>
     </form>
     <div id="sb" hidden>
-      <div class="nav"><button id="sbk">‹ Back</button><b id="sbt"></b><button id="sset">Settings</button></div>
+      <div class="nav"><button id="sbk">‹ Back</button><span style="flex:1"></span><button id="sset">Account</button></div>
+      <div class="crumbs" id="crumbs"></div>
       <form id="sq"><input type="search" id="qi" placeholder="Search the server"></form>
+      <p class="msg" id="sstat" hidden></p>
       <div class="grid" id="sg"></div><div id="sm"></div>
     </div>
   </div>
@@ -307,7 +320,7 @@ addEventListener('keydown',e=>{if(!R)return;const f=S.set.rtl?-1:1;
   if(e.key==='ArrowRight')f>0?next():prev();else if(e.key==='ArrowLeft')f>0?prev():next()});
 
 /* ---------- server (Komga, OPDS 1.2) ---------- */
-const SV=S.srv;let stack=[],SE=[],SNEXT=null,SSEARCH=null,SLOAD=false,cvs=[];
+const SV=S.srv;let stack=[],SE=[],SNEXT=null,SSEARCH=null,SLOAD=false,cvs=[],qNote='';
 const root=()=>/\/opds\//.test(SV.url)?SV.url:SV.url.replace(/\/+$/,'')+'/opds/v1.2/catalog';
 const auth=()=>({Authorization:'Basic '+btoa(unescape(encodeURIComponent(SV.user+':'+SV.pass)))});
 async function sf(url){
@@ -330,41 +343,56 @@ const cvo=new IntersectionObserver(es=>es.forEach(async x=>{
 }),{rootMargin:'200px'});
 const mo=new IntersectionObserver(async es=>{
   if(!es[0].isIntersecting||!SNEXT||SLOAD)return;SLOAD=true;
-  try{addEntries(await feed(SNEXT))}catch(e){toast(e.message)}SLOAD=false;
+  try{addEntries(await feed(SNEXT))}catch(e){SNEXT=null;$('#sm').textContent='Could not load more. '+e.message}SLOAD=false;
 },{rootMargin:'300px'});
+const smsg=t=>{const m=$('#smsg');m.textContent=t;m.hidden=!t};
+const note=(h,retry)=>{const n=$('#sstat');n.innerHTML=h;n.hidden=!h;if(retry){const b=n.querySelector('button');if(b)b.onclick=retry}};
 function addEntries(f){
   SNEXT=(f.links.find(l=>l.rel==='next')||{}).href||null;
-  $('#sg').insertAdjacentHTML('beforeend',f.entries.map(e=>{const k=ekind(e),c=k.stream||k.acq;SE.push(e);
-    return`<div class="card" data-k="${SE.length-1}"><div class="cv" ${k.img?`data-cv="${k.img.href}"`:''}></div><b>${esc(e.title)}</b>${c&&k.stream&&k.stream.count?`<small>${k.stream.count} pages</small>`:''}</div>`}).join(''));
+  $('#sg').insertAdjacentHTML('beforeend',f.entries.map(e=>{
+    const k=ekind(e),c=k.stream||k.acq,it=S.items['srv:'+e.id];SE.push(e);
+    const sub=c?(it?`Page ${it.page+1} of ${it.n}`:(k.stream&&k.stream.count?k.stream.count+' pages':'Comic')):'Open ›';
+    return`<div class="card" data-k="${SE.length-1}"><div class="cv" ${k.img?`data-cv="${k.img.href}"`:''}></div><div class="bar">${it?`<i style="width:${Math.round((it.page+1)/it.n*100)}%"></i>`:''}</div><b>${esc(e.title)}</b><small>${sub}</small></div>`}).join(''));
   document.querySelectorAll('#sg .cv[data-cv]').forEach(el=>cvo.observe(el));
+  $('#sm').textContent=SNEXT?'Loading more…':'';
   const sm=$('#sm');mo.unobserve(sm);mo.observe(sm);
 }
+function crumbs(){$('#crumbs').innerHTML=stack.map((c,i)=>i<stack.length-1?`<button data-i="${i}">${esc(c.title)}</button><span>›</span>`:`<b>${esc(c.title)}</b>`).join('')}
+function show(f,url,back){
+  if(!back)stack.push({url,title:stack.length?(f.title||'Folder'):'Home'});
+  const s=f.links.find(l=>l.rel==='search');if(s&&stack.length===1)SSEARCH=s.href;
+  cvs.forEach(URL.revokeObjectURL);cvs=[];SE=[];$('#sg').innerHTML='';SNEXT=null;
+  $('#sbk').hidden=stack.length<2;$('#sq').hidden=!SSEARCH;crumbs();sview(true);addEntries(f);
+  note(f.entries.length?'':(qNote?`No results for “${esc(qNote)}”.`:'Nothing here yet.'));qNote='';
+}
 async function browse(url,back){
-  try{
-    busy(true,'Loading…');const f=await feed(url);busy(false);
-    if(!back)stack.push(url);
-    const s=f.links.find(l=>l.rel==='search');if(s&&stack.length===1)SSEARCH=s.href;
-    cvs.forEach(URL.revokeObjectURL);cvs=[];SE=[];$('#sg').innerHTML='';
-    $('#sbt').textContent=f.title||'Server';$('#sbk').hidden=stack.length<2;sview(true);addEntries(f);
-  }catch(e){busy(false);toast(e.message)}
+  SE=[];$('#sg').innerHTML='';$('#sm').textContent='';note('Loading…');sview(true);
+  try{show(await feed(url),url,back)}
+  catch(e){note(`${esc(e.message)} <button class="lnk">Try again</button>`,()=>browse(url,back))}
 }
 function sview(b){$('#sf').hidden=b;$('#sb').hidden=!b;$('#sx').hidden=!SV.url}
 $('#sf').onsubmit=async e=>{
-  e.preventDefault();SV.url=$('#su').value.trim();SV.user=$('#sn').value.trim();SV.pass=$('#sp').value;
-  if(!/^https?:\/\//.test(SV.url)){toast('Enter the full server address, starting with https://');return}
-  save();stack=[];await browse(root());
+  e.preventDefault();SV.url=$('#su').value.trim();SV.user=$('#sn').value.trim();SV.pass=$('#sp').value;smsg('');
+  if(!/^https?:\/\//i.test(SV.url)){smsg('Enter the full address, starting with https://');return}
+  if(location.protocol==='https:'&&/^http:/i.test(SV.url)){smsg('This app uses https, so the server address must start with https:// too. Browsers block plain http.');return}
+  if(!SV.user||!SV.pass){smsg('Enter your Komga username and password.');return}
+  const b=$('#sgo');b.disabled=true;b.textContent='Connecting…';
+  try{const f=await feed(root());save();stack=[];show(f,root(),false)}
+  catch(err){smsg(err.message)}
+  b.disabled=false;b.textContent='Connect';
 };
-$('#sx').onclick=()=>{SV.url=SV.user=SV.pass='';save();stack=[];$('#su').value=$('#sn').value=$('#sp').value='';sview(false)};
-$('#sset').onclick=()=>{$('#su').value=SV.url;$('#sn').value=SV.user;$('#sp').value=SV.pass;sview(false)};
-$('#sbk').onclick=()=>{if(stack.length>1){stack.pop();browse(stack[stack.length-1],true)}};
+$('#spw').onclick=()=>{const p=$('#sp'),h=p.type==='password';p.type=h?'text':'password';$('#spw').textContent=h?'Hide':'Show'};
+$('#sx').onclick=()=>{SV.url=SV.user=SV.pass='';save();stack=[];SSEARCH=null;$('#su').value=$('#sn').value=$('#sp').value='';smsg('');sview(false)};
+$('#sset').onclick=()=>{$('#su').value=SV.url;$('#sn').value=SV.user;$('#sp').value=SV.pass;smsg('');sview(false)};
+$('#sbk').onclick=()=>{if(stack.length>1){stack.pop();browse(stack[stack.length-1].url,true)}};
+$('#crumbs').onclick=e=>{const b=e.target.closest('button');if(!b)return;stack=stack.slice(0,+b.dataset.i+1);browse(stack[stack.length-1].url,true)};
 $('#sq').onsubmit=async e=>{
-  e.preventDefault();const q=$('#qi').value.trim();if(!q)return;
-  if(!SSEARCH){toast('This server does not offer search.');return}
+  e.preventDefault();const q=$('#qi').value.trim();if(!q||!SSEARCH)return;note('Searching…');
   try{
     const d=new DOMParser().parseFromString(await(await sf(SSEARCH)).text(),'application/xml');
     const u=[...d.getElementsByTagName('Url')].find(x=>/atom/.test(x.getAttribute('type')||''));
-    browse(new URL(u.getAttribute('template').replace(/\{searchTerms\??\}/,encodeURIComponent(q)).replace(/\{[^}]*\}/g,''),SSEARCH).href);
-  }catch(err){toast(err.message||'Search failed.')}
+    qNote=q;browse(new URL(u.getAttribute('template').replace(/\{searchTerms\??\}/,encodeURIComponent(q)).replace(/\{[^}]*\}/g,''),SSEARCH).href);
+  }catch(err){note(esc(err.message||'Search failed.'))}
 };
 $('#sg').onclick=e=>{
   const c=e.target.closest('.card');if(!c)return;const en=SE[+c.dataset.k],k=ekind(en);
