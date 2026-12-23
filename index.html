@@ -90,20 +90,27 @@ label{display:grid;gap:6px;font-size:12px;letter-spacing:1px;text-transform:uppe
   <p class="sub">Comic reader for CBZ, CBR and PDF. Works offline.</p>
   <div class="tabs"><button id="tb1" class="on">Shelf</button><button id="tb2">Server</button></div>
   <div id="shelfv">
+    <p class="msg" id="bnr" hidden></p>
     <button class="open" id="pick">Open a comic</button>
     <div id="empty"><b>No comics yet</b>Open a file from the Files app. It will appear here so you can pick up where you stopped.</div>
     <div class="hd"><h2 id="rh" hidden>Continue reading</h2><div class="seg" id="sortseg" hidden><button data-s="recent">Recent</button><button data-s="series">Series</button></div></div>
     <div id="grid"></div>
+    <div class="hd"><h2>Backup</h2></div>
+    <div style="display:flex;gap:8px"><button class="sec" id="bkb" style="flex:1">Back up shelf</button><button class="sec" id="bkr" style="flex:1">Restore</button></div>
+    <p class="hint" id="bkn" style="margin-top:10px"></p>
+    <input type="file" id="bki" accept=".json,application/json" hidden>
   </div>
   <div id="srv" hidden>
     <form id="sf" class="form">
-      <p class="lead">Connect to your Komga server to browse and read your library.</p>
+      <p class="lead">Connect to your comic server to browse and read your library.</p>
+      <div class="seg" id="stype"><button type="button" data-t="komga">Komga</button><button type="button" data-t="ubooquity">Ubooquity</button></div>
       <label>Server address<input type="url" id="su" placeholder="https://komga.example.com" inputmode="url" autocapitalize="off" autocorrect="off"></label>
       <label>Username<input type="text" id="sn" autocomplete="username" autocapitalize="off" autocorrect="off"></label>
       <label>Password<span class="pw"><input type="password" id="sp" autocomplete="current-password"><button type="button" id="spw">Show</button></span></label>
       <p class="msg" id="smsg" hidden></p>
       <button class="open" type="submit" id="sgo">Connect</button>
       <button class="sec" type="button" id="sx" hidden>Disconnect</button>
+      <p class="hint" id="stip"></p>
       <p class="hint">Your password stays on this device. The server must allow this app’s address (CORS).</p>
     </form>
     <div id="sb" hidden>
@@ -141,7 +148,7 @@ const RARW='https://cdn.jsdelivr.net/npm/node-unrar-js@2.0.2/esm/js/unrar.wasm';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DEF={fit:'page',rtl:false,spread:false,split:false,sort:'recent'};
-let S=(()=>{try{const o=JSON.parse(localStorage.getItem('gutter'));return{items:o.items||{},set:Object.assign({},DEF,o.set),srv:o.srv||{url:'',user:'',pass:''}}}catch{return{items:{},set:{...DEF},srv:{url:'',user:'',pass:''}}}})();
+let S=(()=>{try{const o=JSON.parse(localStorage.getItem('gutter'));return{items:o.items||{},set:Object.assign({},DEF,o.set),srv:o.srv||{url:'',user:'',pass:''},last:o.last||0}}catch{return{items:{},set:{...DEF},srv:{url:'',user:'',pass:''},last:0}}})();
 const save=()=>{try{localStorage.setItem('gutter',JSON.stringify(S))}catch{toast('Storage is full. Remove a comic from the shelf.')}};
 let tt;function toast(m){const t=$('#ts');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
 const busy=(on,m)=>{$('#ov').hidden=!on;if(m)$('#ovt').textContent=m};
@@ -158,7 +165,7 @@ function shelf(){
     Object.keys(g).sort((x,y)=>x==='Other'?1:y==='Other'?-1:x.localeCompare(y)).forEach(k=>{
       h+=`<div class="grp">${esc(k)}</div>`+g[k].sort((x,y)=>parseFloat((x[1].meta||{}).number)-parseFloat((y[1].meta||{}).number)||x[1].title.localeCompare(y[1].title,undefined,{numeric:true})).map(e=>card(e[0],e[1])).join('')});
   }else h=a.sort((x,y)=>y[1].ts-x[1].ts).map(e=>card(e[0],e[1])).join('');
-  $('#grid').innerHTML=h;$('#empty').hidden=a.length>0;$('#rh').hidden=!a.length;$('#sortseg').hidden=!a.length;
+  $('#grid').innerHTML=h;backupUI();$('#empty').hidden=a.length>0;$('#rh').hidden=!a.length;$('#sortseg').hidden=!a.length;
   document.querySelectorAll('#sortseg button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.set.sort));
 }
 $('#sortseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.set.sort=b.dataset.s;save();shelf()};
@@ -242,7 +249,7 @@ async function openDoc(doc,id,title,extra,start){
   R={doc,id,i:Math.min(old?old.page:(start||0),doc.n-1),h:0,cw:false,wide:false,z:1,urls:new Map(),halves:new Map(),dim:new Map(),tok:0};
   S.items[id]=Object.assign({title,cover:'',page:R.i,n:doc.n,ts:Date.now(),ns:[]},old,{n:doc.n,ts:Date.now()},extra);save();
   $('#sl').max=doc.n-1;$('#lib').hidden=true;$('#rd').hidden=false;$('#tb').classList.remove('hide');$('#bb').classList.remove('hide');
-  head();opts();await render();busy(false);
+  head();opts();wake();await render();busy(false);
   if(!S.items[id].cover)cover(doc).then(c=>{if(S.items[id]){S.items[id].cover=c;save()}}).catch(()=>{});
   if(doc.meta)doc.meta().then(m=>{if(m&&S.items[id]){S.items[id].meta=m;save();if(R&&R.id===id)head()}}).catch(()=>{});
 }
@@ -292,7 +299,7 @@ function layout(){
   });
 }
 function go(i,end){if(!R)return;i=Math.max(0,Math.min(R.doc.n-1,i));if(i===R.i&&!end&&R.h===0&&pg$.firstChild)return;R.i=i;R.h=end?'end':0;render()}
-const next=()=>{if(R.cw&&R.h===0){R.h=1;render();return}const g=grp(R.i);go(g[g.length-1]+1)};
+const next=()=>{if(R.cw&&R.h===0){R.h=1;render();return}const g=grp(R.i),l=g[g.length-1];if(l>=R.doc.n-1){endOfBook();return}go(l+1)};
 const prev=()=>{if(R.cw&&R.h===1){R.h=0;render();return}const g=grp(R.i);if(g[0]>0)go(g[0]-1,true)};
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const fsOK=()=>{const d=document.documentElement;return!!(d.requestFullscreen||d.webkitRequestFullscreen)};
@@ -320,7 +327,7 @@ $('#ib').onclick=()=>{const m=S.items[R.id].meta||{};
   $('#infob').innerHTML=[['Series',m.series],['Issue',m.number],['Volume',m.volume],['Title',m.title],['Writer',m.writer],['Penciller',m.penciller],['Publisher',m.publisher],['Year',m.year],['Genre',m.genre],['Summary',m.summary]].filter(x=>x[1]).map(x=>`<p><small>${x[0]}</small>${esc(x[1])}</p>`).join('');$('#info').hidden=false};
 $('#ix').onclick=()=>$('#info').hidden=true;
 $('#info').onclick=e=>{if(e.target.id==='info')$('#info').hidden=true};
-$('#bk').onclick=()=>{fsOff();if(R.doc.destroy)R.doc.destroy();[...R.urls.values(),...R.halves.values()].forEach(v=>v.then(URL.revokeObjectURL).catch(()=>{}));R=null;pg$.innerHTML='';
+function closeReader(){fsOff();if(wl){wl.release().catch(()=>{});wl=null}if(R.doc.destroy)R.doc.destroy();[...R.urls.values(),...R.halves.values()].forEach(v=>v.then(URL.revokeObjectURL).catch(()=>{}));R=null;pg$.innerHTML='';
   $('#info').hidden=true;$('#rd').hidden=true;$('#lib').hidden=false;shelf()};
 const chrome=()=>{$('#tb').classList.toggle('hide');$('#bb').classList.toggle('hide')};
 addEventListener('resize',()=>R&&layout());
@@ -329,8 +336,8 @@ addEventListener('keydown',e=>{if(!R)return;const f=S.set.rtl?-1:1;
 
 /* ---------- server (Komga, OPDS 1.2) ---------- */
 const SV=S.srv;let stack=[],SE=[],SNEXT=null,SSEARCH=null,SLOAD=false,cvs=[],qNote='';
-const root=()=>/\/opds\//.test(SV.url)?SV.url:SV.url.replace(/\/+$/,'')+'/opds/v1.2/catalog';
-const auth=()=>({Authorization:'Basic '+btoa(unescape(encodeURIComponent(SV.user+':'+SV.pass)))});
+const root=()=>/\/opds/.test(SV.url)?SV.url:SV.url.replace(/\/+$/,'')+(SV.type==='ubooquity'?'/opds-comics/':'/opds/v1.2/catalog');
+const auth=()=>SV.user?{Authorization:'Basic '+btoa(unescape(encodeURIComponent(SV.user+':'+SV.pass)))}:{};
 async function sf(url){
   let r;try{r=await fetch(url,{headers:auth()})}catch{throw Error('Could not reach the server. Check the address, and make sure the server allows this app’s address (CORS) and uses https if this app does.')}
   if(r.status===401)throw Error('Wrong username or password.');if(!r.ok)throw Error('Server error '+r.status+'.');return r;
@@ -383,7 +390,7 @@ $('#sf').onsubmit=async e=>{
   e.preventDefault();SV.url=$('#su').value.trim();SV.user=$('#sn').value.trim();SV.pass=$('#sp').value;smsg('');
   if(!/^https?:\/\//i.test(SV.url)){smsg('Enter the full address, starting with https://');return}
   if(location.protocol==='https:'&&/^http:/i.test(SV.url)){smsg('This app uses https, so the server address must start with https:// too. Browsers block plain http.');return}
-  if(!SV.user||!SV.pass){smsg('Enter your Komga username and password.');return}
+  if(SV.type!=='ubooquity'&&(!SV.user||!SV.pass)){smsg('Enter your username and password.');return}
   const b=$('#sgo');b.disabled=true;b.textContent='Connecting…';
   try{const f=await feed(root());save();stack=[];show(f,root(),false)}
   catch(err){smsg(err.message)}
@@ -404,7 +411,7 @@ $('#sq').onsubmit=async e=>{
 };
 $('#sg').onclick=e=>{
   const c=e.target.closest('.card');if(!c)return;const en=SE[+c.dataset.k],k=ekind(en);
-  if(k.stream||k.acq)openSrv({id:'srv:'+en.id,title:en.title,summary:(en.summary||'').slice(0,500),stream:k.stream&&k.stream.href,n:k.stream&&k.stream.count,acq:k.acq&&k.acq.href,last:k.stream?k.stream.last:0});
+  if(k.stream||k.acq)openSrv(xOf(en,stack[stack.length-1].url));
   else if(k.nav)browse(k.nav.href);
 };
 async function openSrv(x){
@@ -422,6 +429,79 @@ async function openSrv(x){
     await openDoc(doc,x.id,x.title,{srv:x,meta:{title:x.title,summary:x.summary||''}},Math.max(0,x.last-1));
   }catch(e){busy(false);toast(e.message||'Could not open this comic.')}
 }
+
+function stype(t){
+  SV.type=t==='ubooquity'?'ubooquity':'komga';
+  document.querySelectorAll('#stype button').forEach(b=>b.classList.toggle('on',b.dataset.t===SV.type));
+  const u=SV.type==='ubooquity';$('#su').placeholder=u?'https://ubooquity.example.com':'https://komga.example.com';
+  $('#stip').textContent=u?'Use the main Ubooquity port (2202 by default), not the admin port. Leave the username and password empty if your comics are not protected.':'';
+}
+$('#stype').onclick=e=>{const b=e.target.closest('button');if(b)stype(b.dataset.t)};
+stype(SV.type);
+
+/* ---------- backup, keep awake, next issue ---------- */
+$('#bk').onclick=closeReader;
+let wl=null;
+async function wake(){try{if('wakeLock'in navigator&&!wl&&R&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch{}}
+document.addEventListener('visibilitychange',()=>{if(R)wake()});
+
+const xOf=(en,parent)=>{const k=ekind(en);return{id:'srv:'+en.id,title:en.title,summary:(en.summary||'').slice(0,500),stream:k.stream&&k.stream.href,n:k.stream&&k.stream.count,acq:k.acq&&k.acq.href,last:k.stream?k.stream.last:0,parent}};
+async function srvNext(x){
+  let url=x.parent,seen=false;
+  for(let p=0;url&&p<20;p++){
+    const f=await feed(url);
+    for(const e of f.entries){
+      if(seen){const k=ekind(e);if(k.stream||k.acq)return{title:e.title,go:()=>{closeReader();openSrv(xOf(e,x.parent))}}}
+      else if('srv:'+e.id===x.id)seen=true;
+    }
+    url=(f.links.find(l=>l.rel==='next')||{}).href;
+  }
+  return null;
+}
+async function nextOf(it){
+  if(it.srv)return it.srv.parent?srvNext(it.srv):null;
+  const m=it.meta,cur=m&&parseFloat(m.number);if(!m||!m.series||isNaN(cur))return null;
+  let best=null;
+  for(const[id,o]of Object.entries(S.items)){const mm=o.meta,n=mm&&parseFloat(mm.number);if(mm&&mm.series===m.series&&n>cur&&(!best||n<best.n))best={id,n,title:dt(o)}}
+  return best&&{title:best.title,go:()=>{closeReader();pending=best.id;toast(`Pick “${best.title}” to keep reading`);$('#fi').click()}};
+}
+async function endOfBook(){
+  const it=S.items[R.id],id=R.id;
+  $('#infob').innerHTML=`<p>You have reached the end of “${esc(dt(it))}”.</p><p><small id="nx">Looking for the next issue…</small></p>`;$('#info').hidden=false;
+  let n=null;try{n=await nextOf(it)}catch{}
+  if($('#info').hidden||!R||R.id!==id)return;
+  if(n){$('#nx').outerHTML=`<button class="open" id="nxb" style="margin-bottom:10px">Next: ${esc(n.title)}</button>`;$('#nxb').onclick=()=>{$('#info').hidden=true;n.go()}}
+  else $('#nx').textContent=it.srv?'No next issue found in this folder.':'No next issue found. This needs a tagged series with the next issue already on your shelf.';
+}
+
+function backupUI(){
+  const n=Object.keys(S.items).length,d=S.last?Math.floor((Date.now()-S.last)/864e5):null,b=$('#bnr');
+  b.hidden=!(n&&(d===null||d>=7));
+  b.innerHTML=(d===null?'Your shelf has not been backed up yet.':`Your last backup was ${d} days ago.`)+' <button class="lnk" id="bnrb">Back up now</button>';
+  if(!b.hidden)$('#bnrb').onclick=backup;
+  $('#bkn').textContent=S.last?'Last backup: '+new Date(S.last).toLocaleDateString():'No backup yet. Back up to Files or iCloud Drive.';
+}
+async function backup(){
+  const name=`gutter-backup-${new Date().toISOString().slice(0,10)}.json`;
+  const file=new File([JSON.stringify({app:'gutter',v:1,saved:new Date().toISOString(),items:S.items,set:S.set})],name,{type:'application/json'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'Gutter backup'});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    S.last=Date.now();save();shelf();toast('Backup created. Save it to Files or iCloud Drive.');
+  }catch(e){if(e.name!=='AbortError')toast('Could not create the backup.')}
+}
+$('#bkb').onclick=backup;
+$('#bkr').onclick=()=>$('#bki').click();
+$('#bki').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let d;try{d=JSON.parse(await f.text())}catch{}
+  if(!d||d.app!=='gutter'||!d.items||typeof d.items!=='object'){toast('That is not a Gutter backup file.');return}
+  const c=Object.keys(d.items).length;
+  $('#infob').innerHTML=`<p>This backup has ${c} comic${c===1?'':'s'}.</p><p><small>Merge keeps what is on this device and adds the rest, using the newest progress. Replace swaps everything for the backup.</small></p><button class="open" id="rm1" style="margin-bottom:10px">Merge</button><button class="sec" id="rm2" style="width:100%;margin-bottom:10px">Replace</button>`;
+  $('#info').hidden=false;
+  $('#rm1').onclick=()=>{for(const[id,o]of Object.entries(d.items))if(!S.items[id]||(o.ts||0)>(S.items[id].ts||0))S.items[id]=o;save();shelf();$('#info').hidden=true;toast('Backup merged.')};
+  $('#rm2').onclick=()=>{S.items=d.items;if(d.set)S.set=Object.assign({},DEF,d.set);save();shelf();$('#info').hidden=true;toast('Backup restored.')};
+};
 
 /* ---------- gestures ---------- */
 let pd=0,pz=1,sw=null,pinched=false,tapT=0,tapTO=0;
